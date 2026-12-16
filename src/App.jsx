@@ -408,6 +408,10 @@ function App() {
         && (!cityFilter || record.city === cityFilter);
     });
   }, [records, search, projectFilter, cityFilter]);
+  const serialNumbers = useMemo(
+    () => new Map(records.map((record, index) => [record.srNo, index + 1])),
+    [records]
+  );
 
   const projectOptions = useMemo(
     () => [...new Set([...projects, ...records.map((record) => record.project).filter(Boolean)])].sort(),
@@ -617,7 +621,7 @@ function App() {
                     <thead><tr><th>Sr. No.</th><th>Date &amp; Time</th><th>Labour Name</th><th>Mobile No.</th><th>Aadhaar Card</th><th>Emergency Contact</th><th>Induction Form</th><th>Subcontractor Name</th><th>Project / Site Name</th><th>City</th><th>Remarks</th><th>Actions</th></tr></thead>
                     <tbody>{filteredRecords.map((record) => (
                       <tr key={record.srNo}>
-                        <td>{record.srNo}</td><td className="date-time-cell" title={record.createdAt || ""}>{formatDateTime(record.createdAt)}</td><td>{record.labourName}</td><td className="mobile-cell">{record.mobile}</td>
+                        <td>{serialNumbers.get(record.srNo) ?? record.srNo}</td><td className="date-time-cell" title={record.createdAt || ""}>{formatDateTime(record.createdAt)}</td><td>{record.labourName}</td><td className="mobile-cell">{record.mobile}</td>
                         <td><FileBadge file={record.aadhaar} onClick={() => setModal({ type: "document", kind: "aadhaar", file: record.aadhaar })} /></td>
                         <td className="mobile-cell">{record.emergencyContact || "—"}</td>
                         <td><FileBadge file={record.induction} onClick={() => setModal({ type: "document", kind: "induction", file: record.induction })} /></td>
