@@ -53,3 +53,4 @@ Vercel deploys the React frontend and Python API. Supabase provides the hosted P
 4. **Verify the deployment.** Open `/api/health`, then sign in and test listing, adding, editing, and deleting with non-sensitive sample data. Confirm private document previews require admin sign-in. Do not use real Aadhaar files until access, retention, and privacy controls have been reviewed.
 
 Existing MariaDB records and local uploads are not transferred automatically. Migrate the records separately and re-upload needed documents to the private bucket before relying on them in production.
+For Vercel Hobby deployments, push commits using the GitHub account connected to this project.
