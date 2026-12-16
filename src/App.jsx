@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import pdfWorker from "pdfjs-dist/build/pdf.worker.min.mjs?url";
 
 const PROJECTS = [
   "Riverfront Residency",
@@ -180,6 +181,135 @@ function EditModal({ record, onClose, onSave, onError }) {
   );
 }
 
+function PdfPreview({ file }) {
+  const canvasRef = useRef(null);
+  const canvasContainerRef = useRef(null);
+  const [pdfDocument, setPdfDocument] = useState(null);
+  const [pageNumber, setPageNumber] = useState(1);
+  const [pageCount, setPageCount] = useState(0);
+  const [containerWidth, setContainerWidth] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [expanded, setExpanded] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    let loadingTask;
+    setPdfDocument(null);
+    setPageNumber(1);
+    setPageCount(0);
+    setLoading(true);
+    setError("");
+
+    async function loadPdf() {
+      const pdfjs = await import("pdfjs-dist");
+      if (cancelled) return null;
+      pdfjs.GlobalWorkerOptions.workerSrc = pdfWorker;
+      loadingTask = pdfjs.getDocument({ url: file.url, withCredentials: true });
+      return loadingTask.promise;
+    }
+
+    loadPdf()
+      .then((pdf) => {
+        if (cancelled || !pdf) return;
+        setPdfDocument(pdf);
+        setPageCount(pdf.numPages);
+        setLoading(false);
+      })
+      .catch(() => {
+        if (cancelled) return;
+        setError("The PDF preview could not be loaded. You can open the PDF separately.");
+        setLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+      loadingTask?.destroy().catch((destroyError) => {
+        console.error("Could not stop the PDF loading task.", destroyError);
+      });
+    };
+  }, [file.url]);
+
+  useEffect(() => {
+    const container = canvasContainerRef.current;
+    if (!container) return undefined;
+
+    const observer = new ResizeObserver(([entry]) => {
+      setContainerWidth(Math.floor(entry.contentRect.width));
+    });
+    observer.observe(container);
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    if (!pdfDocument || !canvasRef.current || !containerWidth) return undefined;
+
+    let cancelled = false;
+    let renderTask;
+
+    async function renderPage() {
+      setLoading(true);
+      setError("");
+      try {
+        const page = await pdfDocument.getPage(pageNumber);
+        if (cancelled) return;
+
+        const originalViewport = page.getViewport({ scale: 1 });
+        const scale = Math.min(containerWidth / originalViewport.width, 2);
+        const viewport = page.getViewport({ scale });
+        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+        const canvas = canvasRef.current;
+        const context = canvas.getContext("2d", { alpha: false });
+        if (!context) throw new Error("Canvas rendering is unavailable.");
+
+        canvas.width = Math.ceil(viewport.width * pixelRatio);
+        canvas.height = Math.ceil(viewport.height * pixelRatio);
+        canvas.style.width = `${Math.ceil(viewport.width)}px`;
+        canvas.style.height = `${Math.ceil(viewport.height)}px`;
+
+        const renderOptions = { canvasContext: context, viewport };
+        if (pixelRatio !== 1) renderOptions.transform = [pixelRatio, 0, 0, pixelRatio, 0, 0];
+        renderTask = page.render(renderOptions);
+        await renderTask.promise;
+        if (!cancelled) setLoading(false);
+      } catch (renderError) {
+        if (cancelled || renderError.name === "RenderingCancelledException") return;
+        setError("This PDF page could not be rendered. You can open the PDF separately.");
+        setLoading(false);
+      }
+    }
+
+    renderPage();
+    return () => {
+      cancelled = true;
+      if (renderTask) renderTask.cancel();
+    };
+  }, [containerWidth, pageNumber, pdfDocument]);
+
+  return (
+    <div className={`pdf-viewer${expanded ? " pdf-viewer-expanded" : ""}`}>
+      <div className="pdf-preview-toolbar">
+        <div className="pdf-page-controls" aria-label="PDF page controls">
+          <button type="button" className="pdf-control-button" disabled={pageNumber <= 1} onClick={() => setPageNumber((current) => current - 1)}>Previous</button>
+          <span>{pageCount ? `Page ${pageNumber} of ${pageCount}` : "Loading pages"}</span>
+          <button type="button" className="pdf-control-button" disabled={!pageCount || pageNumber >= pageCount} onClick={() => setPageNumber((current) => current + 1)}>Next</button>
+        </div>
+        <div className="pdf-viewer-actions">
+          <button type="button" className="pdf-control-button" aria-pressed={expanded} onClick={() => setExpanded((current) => !current)}>
+            {expanded ? "Exit full screen" : "Full screen"}
+          </button>
+          <a className="pdf-control-link" href={file.url} target="_blank" rel="noopener noreferrer">Open separately</a>
+        </div>
+      </div>
+      {loading && <div className="pdf-status" role="status">Loading PDF preview…</div>}
+      {error && <div className="pdf-preview-error" role="alert">{error}</div>}
+      <div className="pdf-canvas-container" ref={canvasContainerRef}>
+        <canvas ref={canvasRef} aria-label={`${file.name}, page ${pageNumber}`} />
+      </div>
+    </div>
+  );
+}
+
 function DocumentModal({ document, onClose }) {
   const extension = document.file.name.split(".").pop().toLowerCase();
   const isImage = ["png", "jpg", "jpeg"].includes(extension);
@@ -195,7 +325,7 @@ function DocumentModal({ document, onClose }) {
           {isImage
             ? <img src={document.file.url} alt={document.file.name} />
             : extension === "pdf"
-              ? <iframe src={document.file.url} title={document.file.name} />
+              ? <PdfPreview file={document.file} />
               : <div className="doc-placeholder"><div><strong>Preview not available</strong><p>This document type cannot be previewed.</p></div></div>}
         </div>
       </section>
