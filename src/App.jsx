@@ -625,9 +625,11 @@ function App() {
                         <td title={record.remarks}>{record.remarks || "—"}</td>
                         <td><div className="actions"><button type="button" className="action-button" onClick={() => setModal({ type: "edit", record })}>Edit</button><button type="button" className="action-button delete" onClick={() => deleteStaffRecord(record)}>Delete</button></div></td>
                       </tr>
-                    ))}</tbody>
+                    ))}
+                      {records.length === 0 && <tr className="empty-table-row"><td>0</td><td colSpan="11">No staff records yet.</td></tr>}
+                    </tbody>
                   </table>
-                  {filteredRecords.length === 0 && <div className="empty-state"><span className="empty-icon">⌕</span><strong>No records found</strong><p>{records.length ? "Try adjusting your search or filters." : "Staff entries will appear here after they are submitted."}</p></div>}
+                  {filteredRecords.length === 0 && records.length > 0 && <div className="empty-state"><span className="empty-icon">⌕</span><strong>No records found</strong><p>Try adjusting your search or filters.</p></div>}
                 </div>
                 <div className="table-bottom"><span>Showing {filteredRecords.length} of {records.length} {records.length === 1 ? "record" : "records"}</span><span><i className="live-dot" /> Changes saved to the local database</span></div>
               </div>
