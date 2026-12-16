@@ -1,0 +1,6 @@
+.venv
+node_modules
+api/private_uploads
+.env
+.env.*
+!.env.example

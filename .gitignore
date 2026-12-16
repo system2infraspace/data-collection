@@ -1,0 +1,9 @@
+.venv/
+node_modules/
+dist/
+.vercel/
+.env
+api/private_uploads/*
+!api/private_uploads/.htaccess
+__pycache__/
+*.py[cod]
