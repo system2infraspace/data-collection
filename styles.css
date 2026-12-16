@@ -145,6 +145,7 @@ td:nth-child(2) { color: #29364b; font-weight: 600; }
 .empty-icon { font-size: 27px; color: #aeb8c7; }
 .table-bottom { display: flex; justify-content: space-between; padding: 12px 21px; color: #97a0ae; font-size: 9px; }
 .live-dot { display: inline-block; height: 6px; width: 6px; border-radius: 50%; background: #25b47a; margin-right: 5px; }
+.date-time-cell { min-width: 175px; white-space: nowrap; color: #647188; font-size: 11px; }
 .modal-backdrop { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; padding: 22px; background: rgba(22, 32, 50, .42); backdrop-filter: blur(2px); }
 .modal { width: min(590px, 100%); max-height: min(90vh, 840px); overflow: auto; background: white; border-radius: 13px; box-shadow: 0 24px 70px rgba(22, 32, 50, .2); }
 .modal-header { display: flex; justify-content: space-between; align-items: flex-start; padding: 21px 23px 16px; border-bottom: 1px solid #edf0f4; }

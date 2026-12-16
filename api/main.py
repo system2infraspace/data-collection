@@ -298,6 +298,7 @@ def map_record(row: dict[str, Any]) -> dict[str, Any]:
         "project": row.get("project_name") or "",
         "city": row.get("city") or "",
         "remarks": row.get("remarks") or "",
+        "createdAt": row.get("created_at"),
     }
 
 

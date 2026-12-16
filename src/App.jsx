@@ -9,6 +9,22 @@ const PROJECTS = [
 ];
 const CITIES = ["Ahmedabad", "Surat", "Vadodara", "Rajkot"];
 const ALLOWED_EXTENSIONS = ["png", "jpg", "jpeg", "pdf"];
+const dateTimeFormatter = new Intl.DateTimeFormat("en-IN", {
+  day: "2-digit",
+  month: "short",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+  hour12: true,
+  timeZone: "Asia/Kolkata",
+  timeZoneName: "short"
+});
+
+function formatDateTime(value) {
+  if (!value) return "—";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? "—" : dateTimeFormatter.format(date);
+}
 
 async function apiRequest(url, options = {}) {
   const response = await fetch(url, { credentials: "same-origin", ...options });
@@ -598,10 +614,10 @@ function App() {
                 </div>
                 <div className="table-wrap">
                   <table>
-                    <thead><tr><th>Sr. No.</th><th>Labour Name</th><th>Mobile No.</th><th>Aadhaar Card</th><th>Emergency Contact</th><th>Induction Form</th><th>Subcontractor Name</th><th>Project / Site Name</th><th>City</th><th>Remarks</th><th>Actions</th></tr></thead>
+                    <thead><tr><th>Sr. No.</th><th>Date &amp; Time</th><th>Labour Name</th><th>Mobile No.</th><th>Aadhaar Card</th><th>Emergency Contact</th><th>Induction Form</th><th>Subcontractor Name</th><th>Project / Site Name</th><th>City</th><th>Remarks</th><th>Actions</th></tr></thead>
                     <tbody>{filteredRecords.map((record) => (
                       <tr key={record.srNo}>
-                        <td>{record.srNo}</td><td>{record.labourName}</td><td className="mobile-cell">{record.mobile}</td>
+                        <td>{record.srNo}</td><td className="date-time-cell" title={record.createdAt || ""}>{formatDateTime(record.createdAt)}</td><td>{record.labourName}</td><td className="mobile-cell">{record.mobile}</td>
                         <td><FileBadge file={record.aadhaar} onClick={() => setModal({ type: "document", kind: "aadhaar", file: record.aadhaar })} /></td>
                         <td className="mobile-cell">{record.emergencyContact || "—"}</td>
                         <td><FileBadge file={record.induction} onClick={() => setModal({ type: "document", kind: "induction", file: record.induction })} /></td>
