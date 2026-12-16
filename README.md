@@ -48,7 +48,7 @@ Vercel deploys the React frontend and Python API. Supabase provides the hosted P
 
    Do not commit these secrets to GitHub or include them in frontend code. The backend secret key bypasses RLS, so the FastAPI admin checks must remain in place.
 
-3. **Deploy the project.** Push this folder to a GitHub repository, import it from the Vercel dashboard, and select the FastAPI framework preset if Vercel does not detect it automatically. Keep the project root as the root directory. `vercel.json` runs `npm run build`; `app.py` exposes FastAPI, and the built React app is served from `dist`.
+3. **Deploy the project.** Push this folder to a GitHub repository, import it from the Vercel dashboard, and select the FastAPI framework preset if Vercel does not detect it automatically. Keep the project root as the root directory. `vercel.json` runs `npm ci && npm run build` to install frontend dependencies and build the React app; `app.py` exposes FastAPI, which serves the built app from `dist`.
 
 4. **Verify the deployment.** Open `/api/health`, then sign in and test listing, adding, editing, and deleting with non-sensitive sample data. Confirm private document previews require admin sign-in. Do not use real Aadhaar files until access, retention, and privacy controls have been reviewed.
 
