@@ -6,7 +6,7 @@ const PROJECTS = [
   "Sunrise Industrial Park",
   "Greenfield Phase II"
 ];
-const CITIES = ["Ahmedabad", "Surat", "Vadodara", "Rajkot", "Other"];
+const CITIES = ["Ahmedabad", "Surat", "Vadodara", "Rajkot"];
 const ALLOWED_EXTENSIONS = ["png", "jpg", "jpeg", "pdf"];
 
 async function apiRequest(url, options = {}) {
@@ -164,7 +164,7 @@ function EditModal({ record, onClose, onSave, onError }) {
             <UploadField label="Induction Form" name="induction" file={induction} setFile={setInduction} existing={record.induction} onError={onError} />
             <label className="field"><span>Subcontractor Name</span><input name="subcontractor" maxLength="120" defaultValue={record.subcontractor || ""} /></label>
             <label className="field"><span>Project / Site Name</span><input name="project" type="text" list="projectOptions" maxLength="150" placeholder="Select or type a project" defaultValue={record.project || ""} /></label>
-            <label className="field"><span>City</span><select name="city" defaultValue={record.city || ""}><option value="">Select a city</option>{CITIES.map((city) => <option key={city}>{city}</option>)}</select></label>
+            <label className="field"><span>City</span><input name="city" type="text" list="cityOptions" maxLength="100" placeholder="Select or type a city" defaultValue={record.city || ""} /></label>
             <label className="field field-full"><span>Remarks</span><textarea name="remarks" rows="3" maxLength="500" defaultValue={record.remarks || ""} /></label>
           </div>
           <div className="form-footer">
@@ -422,7 +422,7 @@ function App() {
               <UploadField label="Induction Form" name="induction" file={induction} setFile={setInduction} onError={showError} />
               <label className="field"><span>Subcontractor Name</span><input name="subcontractor" type="text" placeholder="e.g. Mehta Construction" maxLength="120" /></label>
               <label className="field"><span>Project / Site Name</span><input name="project" type="text" list="projectOptions" placeholder="Select or type a project" maxLength="150" /></label>
-              <label className="field"><span>City</span><select name="city" defaultValue=""><option value="">Select a city</option>{CITIES.map((city) => <option key={city}>{city}</option>)}</select></label>
+              <label className="field"><span>City</span><input name="city" type="text" list="cityOptions" maxLength="100" placeholder="Select or type a city" /></label>
               <label className="field field-full"><span>Remarks</span><textarea name="remarks" rows="3" placeholder="Add any additional notes about this worker..." maxLength="500" onChange={(event) => setRemarksCount(event.target.value.length)} /><small className="character-count">{remarksCount} / 500</small></label>
             </div>
             <div className="form-footer">
@@ -491,6 +491,7 @@ function App() {
       </main>
 
       <datalist id="projectOptions">{projectOptions.map((project) => <option value={project} key={project} />)}</datalist>
+      <datalist id="cityOptions">{cityOptions.map((city) => <option value={city} key={city} />)}</datalist>
       {modal?.type === "edit" && <EditModal record={modal.record} onClose={() => setModal(null)} onSave={saveEdit} onError={showError} />}
       {modal?.type === "document" && <DocumentModal document={modal} onClose={() => setModal(null)} />}
       {toast && <div className="toast show" role="status" aria-live="polite">{toast}</div>}
